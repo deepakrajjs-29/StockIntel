@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StockIntel — AI-Powered Live Stock Intelligence Platform. Real-time analysis, technical indicators, and AI insights.">
+  <title>StockIntel — AI Stock Intelligence</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+</head>
+<body>
+
+  <!-- Page Loader -->
+  <div class="page-loader" id="pageLoader">
+    <div class="spinner"></div>
+    <p>Initializing StockIntel...</p>
+  </div>
+
+  <!-- ═══ Top Navigation ═══ -->
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <div class="logo-icon">📈</div>
+      <span>StockIntel</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-icon" id="btnSettings" title="AI Settings">⚙️</button>
+      <button class="btn btn-glass" id="btnExport" style="display:none;">📄 Export PDF</button>
+    </div>
+  </nav>
+
+  <!-- ═══ Main Container ═══ -->
+  <div class="main-container">
+
+    <!-- ── Hero / Welcome ── -->
+    <section class="hero-section" id="heroSection">
+      <h1>Stock Intelligence Platform</h1>
+      <p>Analyze any stock with live financial data, technical indicators, AI-powered insights, and expert-level reports.</p>
+      <div class="hero-search-wrapper">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search stock symbol or company name... (e.g. AAPL)" autocomplete="off">
+          <div class="search-suggestions" id="searchSuggestions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Dashboard ═══ -->
+    <section class="dashboard" id="dashboard">
+
+      <!-- Search bar (top) -->
+      <div class="search-section">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchInputDash" placeholder="Search another stock..." autocomplete="off">
+          <div class="search-suggestions" id="searchSuggestionsDash"></div>
+        </div>
+      </div>
+
+      <!-- Header: Company Info + Price -->
+      <div class="dash-header" id="dashHeader">
+        <div class="company-info">
+          <img class="company-logo" id="companyLogo" src="" alt="logo">
+          <div>
+            <div class="company-name" id="companyName">—</div>
+            <div class="company-ticker" id="companyTicker">—</div>
+          </div>
+        </div>
+        <div class="price-display">
+          <div class="price-big" id="priceValue">—</div>
+          <div class="price-change positive" id="priceChange">—</div>
+        </div>
+      </div>
+
+      <!-- Row 1: Chart + Chatbot -->
+      <div class="dash-grid">
+        <!-- Chart -->
+        <div class="glass-card" id="chartCard">
+          <div class="card-title">
+            <span class="title-icon icon-chart">📊</span> Price Chart
+          </div>
+          <div class="chart-filters" id="chartFilters">
+            <button class="chart-filter-btn" data-range="1D">1D</button>
+            <button class="chart-filter-btn" data-range="1W">1W</button>
+            <button class="chart-filter-btn active" data-range="1M">1M</button>
+            <button class="chart-filter-btn" data-range="3M">3M</button>
+            <button class="chart-filter-btn" data-range="6M">6M</button>
+            <button class="chart-filter-btn" data-range="1Y">1Y</button>
+            <button class="chart-filter-btn" data-range="5Y">5Y</button>
+          </div>
+          <div class="chart-container">
+            <canvas id="priceChart"></canvas>
+          </div>
+          <div class="loading-overlay" id="chartLoading"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Chatbot -->
+        <div class="glass-card" id="chatCard">
+          <div class="card-title">
+            <span class="title-icon icon-ai">🤖</span> AI Assistant
+          </div>
+          <div class="chatbot-container">
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-msg ai">
+                Hello! I'm your AI stock analyst. Search for a stock and ask me anything about it.
+                <div class="label">Based on AI</div>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" class="chat-input" id="chatInput" placeholder="Ask about this stock...">
+              <button class="chat-send-btn" id="chatSendBtn">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Fundamentals + Technical Indicators -->
+      <div class="dash-grid-full">
+        <!-- Fundamentals -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-metric">📋</span> Fundamental Metrics
+          </div>
+          <div class="metrics-grid" id="fundamentalsGrid">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+        <!-- Technical Indicators -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-chart">📐</span> Technical Indicators
+          </div>
+          <div class="indicator-pills" id="indicatorPills">
+            <!-- filled by JS -->
+          </div>
+          <div class="based-on-label">Based on LR</div>
+        </div>
+      </div>
+
+      <!-- Row 3: Analysis + Score + Risks -->
+      <div class="dash-grid-three">
+        <!-- Technical Analysis -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-chart">🎯</span> Technical Analysis
+          </div>
+          <div class="analysis-grid" id="analysisGrid">
+            <!-- filled by JS -->
+          </div>
+          <div class="based-on-label">Based on LR</div>
+        </div>
+
+        <!-- Stock Score -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-metric">💯</span> Health Score
+          </div>
+          <div class="score-container" id="scoreContainer">
+            <div class="score-ring">
+              <svg viewBox="0 0 140 140">
+                <circle class="bg-circle" cx="70" cy="70" r="65"></circle>
+                <circle class="progress-circle" id="scoreCircle" cx="70" cy="70" r="65"></circle>
+              </svg>
+              <div class="score-number" id="scoreNumber">—</div>
+            </div>
+            <div class="score-label-text" id="scoreLabelText">—</div>
+          </div>
+          <div class="based-on-label">Based on LR</div>
+        </div>
+
+        <!-- Risks -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-risk">⚠️</span> Risk Factors
+          </div>
+          <ul class="risk-list" id="riskList">
+            <!-- filled by JS -->
+          </ul>
+          <div class="based-on-label">Based on LR</div>
+        </div>
+      </div>
+
+      <!-- Row 4: Patterns + AI News + News Feed -->
+      <div class="dash-grid-three">
+        <!-- Chart Patterns -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-pattern">🔺</span> Chart Patterns
+          </div>
+          <div id="patternList">
+            <!-- filled by JS -->
+          </div>
+          <div class="based-on-label">Based on LR</div>
+        </div>
+
+        <!-- AI News Analysis -->
+        <div class="glass-card" id="aiNewsCard">
+          <div class="card-title">
+            <span class="title-icon icon-ai">🧠</span> AI News Analysis
+          </div>
+          <div class="ai-analysis-content" id="aiNewsContent">
+            <p style="color:var(--text-muted);">Enter your Gemini API key to enable AI analysis.</p>
+          </div>
+          <div class="loading-overlay" id="aiNewsLoading"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Latest News -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="title-icon icon-metric">📰</span> Latest News
+          </div>
+          <div class="news-list" id="newsList">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 5: AI Investment Summary -->
+      <div class="glass-card" style="margin-bottom:20px;" id="aiSummaryCard">
+        <div class="card-title">
+          <span class="title-icon icon-ai">💡</span> AI Investment Summary
+        </div>
+        <button class="btn btn-primary" id="btnGenSummary" style="margin-bottom:16px;">✨ Generate AI Investment Summary</button>
+        <div class="ai-summary-content" id="aiSummaryContent">
+          <p style="color:var(--text-muted);">Click the button above to generate a comprehensive AI investment summary.</p>
+        </div>
+        <div class="loading-overlay" id="aiSummaryLoading"><div class="spinner"></div></div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ═══ Settings Modal ═══ -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ AI Settings</h2>
+      <p>Enter your Google Gemini API key to enable AI-powered analysis, chatbot, and investment insights.</p>
+      <input type="password" class="modal-input" id="geminiKeyInput" placeholder="Paste your Gemini API key here...">
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;color:var(--text-muted);">Your key is stored only in your browser's localStorage. It is never sent to our server.</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-glass" id="btnClearKey">🗑️ Clear Key</button>
+        <button class="btn btn-glass" id="btnCloseModal">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveKey">💾 Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/chart_module.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
